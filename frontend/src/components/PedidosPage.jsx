@@ -323,6 +323,12 @@ const PedidosPage = () => {
           </div>
         </CardContent>
       </Card>
+      
+      <AddOrderModal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={fetchOrders}
+      />
     </div>
   );
 };
