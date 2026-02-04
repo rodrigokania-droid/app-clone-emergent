@@ -1,1 +1,288 @@
-import React, { useState, useEffect } from 'react';\nimport { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';\nimport { Button } from './ui/button';\nimport { Badge } from './ui/badge';\nimport { Skeleton } from './ui/skeleton';\nimport { \n  BarChart3, \n  TrendingUp, \n  Download,\n  Calendar,\n  Users,\n  Package,\n  DollarSign,\n  FileText,\n  PieChart\n} from 'lucide-react';\nimport { dashboardAPI, ordersAPI, clientsAPI, productsAPI } from '../services/api';\nimport { useToast } from '../hooks/use-toast';\n\nconst RelatoriosPage = () => {\n  const [reportData, setReportData] = useState(null);\n  const [loading, setLoading] = useState(true);\n  const [selectedPeriod, setSelectedPeriod] = useState('30');\n  const [selectedReport, setSelectedReport] = useState('overview');\n  const { toast } = useToast();\n\n  useEffect(() => {\n    fetchReportData();\n  }, [selectedPeriod, selectedReport]);\n\n  const fetchReportData = async () => {\n    try {\n      setLoading(true);\n      \n      const [dashboardStats, orders, clients, products] = await Promise.all([\n        dashboardAPI.getStats(),\n        ordersAPI.getAll(),\n        clientsAPI.getAll(),\n        productsAPI.getAll()\n      ]);\n      \n      // Processar dados básicos\n      const totalRevenue = orders\n        .filter(order => order.payment_status === 'paid')\n        .reduce((sum, order) => sum + order.total, 0);\n      \n      const avgOrderValue = orders.length > 0 ? \n        totalRevenue / orders.length : 0;\n      \n      setReportData({\n        dashboardStats,\n        orders: orders.slice(0, 10), // Limitar para evitar problemas\n        clients: clients.slice(0, 5),\n        products: products.slice(0, 5),\n        totalRevenue,\n        avgOrderValue\n      });\n      \n    } catch (error) {\n      console.error('Error loading reports:', error);\n      toast({\n        title: \"Erro\",\n        description: \"Erro ao carregar relatórios\",\n        variant: \"destructive\"\n      });\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  const reportTypes = [\n    { value: 'overview', label: 'Visão Geral', icon: BarChart3 },\n    { value: 'financial', label: 'Financeiro', icon: DollarSign },\n    { value: 'products', label: 'Produtos', icon: Package },\n    { value: 'clients', label: 'Clientes', icon: Users }\n  ];\n\n  const periods = [\n    { value: '7', label: 'Últimos 7 dias' },\n    { value: '30', label: 'Últimos 30 dias' },\n    { value: '90', label: 'Últimos 90 dias' },\n    { value: '365', label: 'Último ano' }\n  ];\n\n  if (loading) {\n    return (\n      <div className=\"p-6 space-y-6\">\n        <Skeleton className=\"h-8 w-48\" />\n        <div className=\"grid grid-cols-1 md:grid-cols-4 gap-4\">\n          {Array.from({ length: 4 }, (_, i) => (\n            <Skeleton key={i} className=\"h-24\" />\n          ))}\n        </div>\n        <Skeleton className=\"h-64\" />\n      </div>\n    );\n  }\n\n  return (\n    <div className=\"p-6 space-y-6\">\n      {/* Header */}\n      <div className=\"flex items-center justify-between\">\n        <div>\n          <h1 className=\"text-3xl font-bold text-gray-900 mb-2\">Relatórios</h1>\n          <p className=\"text-gray-600\">Análises e relatórios do seu negócio</p>\n        </div>\n        <div className=\"flex items-center gap-3\">\n          <select\n            value={selectedPeriod}\n            onChange={(e) => setSelectedPeriod(e.target.value)}\n            className=\"px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent\"\n          >\n            {periods.map(period => (\n              <option key={period.value} value={period.value}>{period.label}</option>\n            ))}\n          </select>\n          <Button className=\"bg-indigo-600 hover:bg-indigo-700\">\n            <Download size={18} className=\"mr-2\" />\n            Exportar\n          </Button>\n        </div>\n      </div>\n\n      {/* Report Type Selector */}\n      <Card className=\"border-0 shadow-lg\">\n        <CardContent className=\"p-6\">\n          <div className=\"flex flex-wrap gap-2\">\n            {reportTypes.map(report => {\n              const Icon = report.icon;\n              return (\n                <button\n                  key={report.value}\n                  onClick={() => setSelectedReport(report.value)}\n                  className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${\n                    selectedReport === report.value\n                      ? 'bg-indigo-600 text-white shadow-lg'\n                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'\n                  }`}\n                >\n                  <Icon size={16} />\n                  {report.label}\n                </button>\n              );\n            })}\n          </div>\n        </CardContent>\n      </Card>\n\n      {/* Overview Report */}\n      <div className=\"space-y-6\">\n        {/* KPI Cards */}\n        <div className=\"grid grid-cols-1 md:grid-cols-4 gap-4\">\n          <Card className=\"border-0 shadow-lg\">\n            <CardContent className=\"p-4\">\n              <div className=\"flex items-center justify-between\">\n                <div>\n                  <p className=\"text-sm text-gray-600\">Receita Total</p>\n                  <p className=\"text-2xl font-bold text-green-600\">\n                    R$ {(reportData?.totalRevenue || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n                  </p>\n                </div>\n                <DollarSign className=\"text-green-600\" size={24} />\n              </div>\n            </CardContent>\n          </Card>\n          \n          <Card className=\"border-0 shadow-lg\">\n            <CardContent className=\"p-4\">\n              <div className=\"flex items-center justify-between\">\n                <div>\n                  <p className=\"text-sm text-gray-600\">Pedidos</p>\n                  <p className=\"text-2xl font-bold text-blue-600\">{reportData?.orders?.length || 0}</p>\n                </div>\n                <FileText className=\"text-blue-600\" size={24} />\n              </div>\n            </CardContent>\n          </Card>\n          \n          <Card className=\"border-0 shadow-lg\">\n            <CardContent className=\"p-4\">\n              <div className=\"flex items-center justify-between\">\n                <div>\n                  <p className=\"text-sm text-gray-600\">Ticket Médio</p>\n                  <p className=\"text-2xl font-bold text-purple-600\">\n                    R$ {(reportData?.avgOrderValue || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n                  </p>\n                </div>\n                <TrendingUp className=\"text-purple-600\" size={24} />\n              </div>\n            </CardContent>\n          </Card>\n          \n          <Card className=\"border-0 shadow-lg\">\n            <CardContent className=\"p-4\">\n              <div className=\"flex items-center justify-between\">\n                <div>\n                  <p className=\"text-sm text-gray-600\">Taxa de Conversão</p>\n                  <p className=\"text-2xl font-bold text-indigo-600\">85%</p>\n                </div>\n                <PieChart className=\"text-indigo-600\" size={24} />\n              </div>\n            </CardContent>\n          </Card>\n        </div>\n\n        {/* Charts Section */}\n        <div className=\"grid grid-cols-1 lg:grid-cols-2 gap-6\">\n          {/* Revenue Chart Placeholder */}\n          <Card className=\"border-0 shadow-lg\">\n            <CardHeader>\n              <CardTitle>Receita por Mês</CardTitle>\n            </CardHeader>\n            <CardContent>\n              <div className=\"h-64 flex items-center justify-center bg-gray-50 rounded-lg\">\n                <div className=\"text-center\">\n                  <BarChart3 size={48} className=\"text-gray-300 mx-auto mb-4\" />\n                  <p className=\"text-gray-500\">Gráfico de receita mensal</p>\n                </div>\n              </div>\n            </CardContent>\n          </Card>\n\n          {/* Products Distribution */}\n          <Card className=\"border-0 shadow-lg\">\n            <CardHeader>\n              <CardTitle>Top Produtos</CardTitle>\n            </CardHeader>\n            <CardContent>\n              <div className=\"space-y-4\">\n                {reportData?.products?.slice(0, 5).map((product, index) => (\n                  <div key={product.id} className=\"flex items-center justify-between p-3 bg-gray-50 rounded-lg\">\n                    <div className=\"flex items-center gap-3\">\n                      <div className=\"w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center\">\n                        <span className=\"text-sm font-bold text-indigo-600\">{index + 1}</span>\n                      </div>\n                      <div>\n                        <p className=\"font-medium text-gray-900\">{product.name}</p>\n                        <p className=\"text-sm text-gray-600\">{product.category}</p>\n                      </div>\n                    </div>\n                    <div className=\"text-right\">\n                      <p className=\"font-bold text-indigo-600\">{product.available}</p>\n                      <p className=\"text-xs text-gray-500\">disponível</p>\n                    </div>\n                  </div>\n                )) || (\n                  <div className=\"text-center py-8\">\n                    <Package size={48} className=\"text-gray-300 mx-auto mb-4\" />\n                    <p className=\"text-gray-500\">Carregando produtos...</p>\n                  </div>\n                )}\n              </div>\n            </CardContent>\n          </Card>\n        </div>\n\n        {/* Top Clients */}\n        <Card className=\"border-0 shadow-lg\">\n          <CardHeader>\n            <CardTitle className=\"flex items-center gap-2\">\n              <Users size={20} />\n              Top Clientes\n            </CardTitle>\n          </CardHeader>\n          <CardContent>\n            <div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">\n              {reportData?.clients?.map((client, index) => (\n                <div key={client.id} className=\"p-4 bg-gray-50 rounded-lg\">\n                  <div className=\"flex items-center gap-3 mb-2\">\n                    <div className=\"w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center\">\n                      <span className=\"text-sm font-bold text-indigo-600\">{index + 1}</span>\n                    </div>\n                    <div>\n                      <p className=\"font-medium text-gray-900\">{client.name}</p>\n                      <p className=\"text-sm text-gray-600\">{client.email}</p>\n                    </div>\n                  </div>\n                  <div className=\"text-center\">\n                    <p className=\"text-lg font-bold text-indigo-600\">{client.total_orders || 0}</p>\n                    <p className=\"text-xs text-gray-500\">pedidos</p>\n                  </div>\n                </div>\n              )) || (\n                <div className=\"col-span-full text-center py-8\">\n                  <Users size={48} className=\"text-gray-300 mx-auto mb-4\" />\n                  <p className=\"text-gray-500\">Carregando clientes...</p>\n                </div>\n              )}\n            </div>\n          </CardContent>\n        </Card>\n      </div>\n    </div>\n  );\n};\n\nexport default RelatoriosPage;
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
+import { Skeleton } from './ui/skeleton';
+import { 
+  BarChart3, 
+  TrendingUp, 
+  Download,
+  Calendar,
+  Users,
+  Package,
+  DollarSign,
+  FileText,
+  PieChart
+} from 'lucide-react';
+import { dashboardAPI, ordersAPI, clientsAPI, productsAPI } from '../services/api';
+import { useToast } from '../hooks/use-toast';
+
+const RelatoriosPage = () => {
+  const [reportData, setReportData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedPeriod, setSelectedPeriod] = useState('30');
+  const [selectedReport, setSelectedReport] = useState('overview');
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchReportData();
+  }, [selectedPeriod, selectedReport]);
+
+  const fetchReportData = async () => {
+    try {
+      setLoading(true);
+      
+      const [dashboardStats, orders, clients, products] = await Promise.all([
+        dashboardAPI.getStats(),
+        ordersAPI.getAll(),
+        clientsAPI.getAll(),
+        productsAPI.getAll()
+      ]);
+      
+      const totalRevenue = orders
+        .filter(order => order.payment_status === 'paid')
+        .reduce((sum, order) => sum + order.total, 0);
+      
+      const avgOrderValue = orders.length > 0 ? 
+        totalRevenue / orders.length : 0;
+      
+      setReportData({
+        dashboardStats,
+        orders: orders.slice(0, 10),
+        clients: clients.slice(0, 5),
+        products: products.slice(0, 5),
+        totalRevenue,
+        avgOrderValue
+      });
+      
+    } catch (error) {
+      console.error('Error loading reports:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao carregar relatórios",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const reportTypes = [
+    { value: 'overview', label: 'Visão Geral', icon: BarChart3 },
+    { value: 'financial', label: 'Financeiro', icon: DollarSign },
+    { value: 'products', label: 'Produtos', icon: Package },
+    { value: 'clients', label: 'Clientes', icon: Users }
+  ];
+
+  const periods = [
+    { value: '7', label: 'Últimos 7 dias' },
+    { value: '30', label: 'Últimos 30 dias' },
+    { value: '90', label: 'Últimos 90 dias' },
+    { value: '365', label: 'Último ano' }
+  ];
+
+  if (loading) {
+    return (
+      <div className="p-6 space-y-6">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
+        </div>
+        <Skeleton className="h-64" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Relatórios</h1>
+          <p className="text-gray-600">Análises e relatórios do seu negócio</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <select
+            value={selectedPeriod}
+            onChange={(e) => setSelectedPeriod(e.target.value)}
+            className="px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          >
+            {periods.map(period => (
+              <option key={period.value} value={period.value}>{period.label}</option>
+            ))}
+          </select>
+          <Button className="bg-indigo-600 hover:bg-indigo-700">
+            <Download size={18} className="mr-2" />
+            Exportar
+          </Button>
+        </div>
+      </div>
+
+      <Card className="border-0 shadow-lg">
+        <CardContent className="p-6">
+          <div className="flex flex-wrap gap-2">
+            {reportTypes.map(report => {
+              const Icon = report.icon;
+              return (
+                <button
+                  key={report.value}
+                  onClick={() => setSelectedReport(report.value)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
+                    selectedReport === report.value
+                      ? 'bg-indigo-600 text-white shadow-lg'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  <Icon size={16} />
+                  {report.label}
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card className="border-0 shadow-lg">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Receita Total</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    R$ {(reportData?.totalRevenue || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </p>
+                </div>
+                <DollarSign className="text-green-600" size={24} />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Pedidos</p>
+                  <p className="text-2xl font-bold text-blue-600">{reportData?.orders?.length || 0}</p>
+                </div>
+                <FileText className="text-blue-600" size={24} />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Ticket Médio</p>
+                  <p className="text-2xl font-bold text-purple-600">
+                    R$ {(reportData?.avgOrderValue || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </p>
+                </div>
+                <TrendingUp className="text-purple-600" size={24} />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Taxa de Conversão</p>
+                  <p className="text-2xl font-bold text-indigo-600">85%</p>
+                </div>
+                <PieChart className="text-indigo-600" size={24} />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="border-0 shadow-lg">
+            <CardHeader>
+              <CardTitle>Receita por Mês</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
+                <div className="text-center">
+                  <BarChart3 size={48} className="text-gray-300 mx-auto mb-4" />
+                  <p className="text-gray-500">Gráfico de receita mensal</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-lg">
+            <CardHeader>
+              <CardTitle>Top Produtos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {reportData?.products?.slice(0, 5).map((product, index) => (
+                  <div key={product.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
+                        <span className="text-sm font-bold text-indigo-600">{index + 1}</span>
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{product.name}</p>
+                        <p className="text-sm text-gray-600">{product.category}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-indigo-600">{product.available}</p>
+                      <p className="text-xs text-gray-500">disponível</p>
+                    </div>
+                  </div>
+                )) || (
+                  <div className="text-center py-8">
+                    <Package size={48} className="text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-500">Carregando produtos...</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="border-0 shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users size={20} />
+              Top Clientes
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {reportData?.clients?.map((client, index) => (
+                <div key={client.id} className="p-4 bg-gray-50 rounded-lg">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                      <span className="text-sm font-bold text-indigo-600">{index + 1}</span>
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{client.name}</p>
+                      <p className="text-sm text-gray-600">{client.email}</p>
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-lg font-bold text-indigo-600">{client.total_orders || 0}</p>
+                    <p className="text-xs text-gray-500">pedidos</p>
+                  </div>
+                </div>
+              )) || (
+                <div className="col-span-full text-center py-8">
+                  <Users size={48} className="text-gray-300 mx-auto mb-4" />
+                  <p className="text-gray-500">Carregando clientes...</p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default RelatoriosPage;
