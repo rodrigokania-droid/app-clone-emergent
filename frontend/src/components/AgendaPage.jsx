@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { dashboardAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
+import AddEventModal from './modals/AddEventModal';
 
 const AgendaPage = () => {
   const [events, setEvents] = useState([]);
