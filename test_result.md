@@ -199,13 +199,71 @@ backend:
           comment: "✅ Data initialization working correctly. Default user (contato@decoracaofestas.com) created successfully with hashed password. Sample products, clients, and test data properly initialized. MongoDB collections properly structured with UUID-based IDs."
 
 frontend:
-  # No frontend testing performed as per testing agent scope
+  - task: "Login Functionality"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/LoginPage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Login functionality needs to be tested with both email and QR code methods."
+  
+  - task: "Dashboard Integration"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/Dashboard.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Dashboard integration with backend needs to be tested to ensure stats, recent orders, and events are correctly displayed."
+  
+  - task: "Sidebar Navigation"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/Sidebar.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Sidebar navigation and collapse functionality needs to be tested."
+  
+  - task: "Authentication Persistence"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/contexts/AuthContext.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "JWT persistence and authentication needs to be tested."
+  
+  - task: "Responsiveness"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Application responsiveness needs to be tested on desktop."
 
 metadata:
   created_by: "testing_agent"
   version: "1.0"
   test_sequence: 1
-  run_ui: false
+  run_ui: true
 
 test_plan:
   current_focus: []
