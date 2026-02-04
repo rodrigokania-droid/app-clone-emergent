@@ -79,6 +79,7 @@ const Dashboard = () => {
       </div>
     );
   }
+
   const stats = [
     {
       title: 'Total de Produtos',
