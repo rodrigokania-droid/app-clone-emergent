@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { dashboardAPI, ordersAPI, clientsAPI, productsAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
+import ExportReportModal from './modals/ExportReportModal';
 
 const RelatoriosPage = () => {
   const [reportData, setReportData] = useState(null);
