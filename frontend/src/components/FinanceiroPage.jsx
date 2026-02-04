@@ -176,6 +176,13 @@ const FinanceiroPage = () => {
           <p className="text-gray-600">Controle financeiro e fluxo de caixa</p>
         </div>
         <div className="flex items-center gap-3">
+          <Button 
+            onClick={() => setShowAddModal(true)}
+            className="bg-green-600 hover:bg-green-700"
+          >
+            <Plus size={18} className="mr-2" />
+            Nova Transação
+          </Button>
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
