@@ -101,3 +101,118 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Teste completo do backend EstoqueNow. Verificar autenticação (login, QR login, user info), dashboard (stats, recent orders, events), produtos (listar, criar), clientes (listar, criar), pedidos (listar, criar). Testar endpoints principais com diferentes cenários (sucesso e erro). Verificar JWT, MongoDB, formatos de resposta, endpoints protegidos, inicialização de dados."
+
+backend:
+  - task: "Authentication System"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ All authentication endpoints working correctly. POST /api/auth/login with correct credentials (contato@decoracaofestas.com / rjkania1543) returns valid JWT token and user data. POST /api/auth/qr-login simulates QR login successfully. GET /api/auth/me returns authenticated user info correctly. JWT authentication is functional."
+
+  - task: "Dashboard Endpoints"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ All dashboard endpoints working correctly. GET /api/dashboard/stats returns proper statistics (total_products: 3, available_products: 3, total_clients: 4, active_orders: 2, monthly_revenue: 0.0, pending_payments: 0.0). GET /api/dashboard/recent-orders returns list of recent orders. GET /api/dashboard/events returns upcoming delivery and return events with proper formatting."
+
+  - task: "Products Management"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "❌ Product creation failed due to MongoDB ObjectId serialization issue."
+        - working: true
+          agent: "testing"
+          comment: "✅ Fixed ObjectId serialization by excluding _id field in all queries ({"_id": 0}). GET /api/products lists all products correctly. POST /api/products creates new products with proper UUID, QR code generation, and available quantity calculation. GET /api/products/{id} retrieves specific products successfully."
+
+  - task: "Clients Management"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "❌ Client retrieval failed due to MongoDB ObjectId serialization issue."
+        - working: true
+          agent: "testing"
+          comment: "✅ Fixed ObjectId serialization issue. GET /api/clients lists all clients correctly. POST /api/clients creates new clients with proper UUID and default values. GET /api/clients/{id} retrieves specific clients successfully."
+
+  - task: "Orders Management"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "❌ Order operations failed due to MongoDB ObjectId serialization issue."
+        - working: true
+          agent: "testing"
+          comment: "✅ Fixed ObjectId serialization issue. GET /api/orders lists all orders correctly. POST /api/orders creates new orders with proper client validation, total calculation, order ID generation, and item handling. GET /api/orders/{id} retrieves specific orders successfully."
+
+  - task: "Error Handling and Security"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ Error handling working correctly. Invalid login credentials return 401. Protected endpoints require authentication (return 403 when not authenticated). Non-existent resources return 404. Invalid client in order creation returns 404. All error responses have proper JSON format."
+
+  - task: "MongoDB Data Initialization"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ Data initialization working correctly. Default user (contato@decoracaofestas.com) created successfully with hashed password. Sample products, clients, and test data properly initialized. MongoDB collections properly structured with UUID-based IDs."
+
+frontend:
+  # No frontend testing performed as per testing agent scope
+
+metadata:
+  created_by: "testing_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "testing"
+      message: "Comprehensive backend testing completed successfully. Fixed critical MongoDB ObjectId serialization issues by excluding _id field in all database queries. All major functionality working: authentication (JWT), dashboard stats, product/client/order CRUD operations, error handling, and data initialization. Backend API is fully functional and ready for frontend integration."
