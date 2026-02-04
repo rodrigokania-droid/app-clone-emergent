@@ -784,7 +784,7 @@ class EstoqueNowTester:
     
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test suites"""
-        self.log("🚀 Starting EstoqueNow Backend API Tests")
+        self.log("🚀 Starting EstoqueNow Expanded Backend API Tests")
         self.log(f"Backend URL: {self.backend_url}")
         self.log(f"Test User: {TEST_USER['email']}")
         
@@ -798,6 +798,9 @@ class EstoqueNowTester:
             test_results['products'] = self.test_products()
             test_results['clients'] = self.test_clients()
             test_results['orders'] = self.test_orders()
+            test_results['financial_apis'] = self.test_financial_apis()
+            test_results['reports_apis'] = self.test_reports_apis()
+            test_results['crud_operations'] = self.test_crud_operations()
             test_results['error_scenarios'] = self.test_error_scenarios()
         else:
             self.log("❌ Skipping other tests due to authentication failure", "ERROR")
@@ -806,6 +809,9 @@ class EstoqueNowTester:
                 'products': False,
                 'clients': False,
                 'orders': False,
+                'financial_apis': False,
+                'reports_apis': False,
+                'crud_operations': False,
                 'error_scenarios': False
             })
         
@@ -824,7 +830,7 @@ class EstoqueNowTester:
         self.log(f"\nOVERALL: {passed_tests}/{total_tests} tests passed")
         
         if passed_tests == total_tests:
-            self.log("🎉 ALL TESTS PASSED! EstoqueNow backend is working correctly.")
+            self.log("🎉 ALL TESTS PASSED! EstoqueNow expanded backend is working correctly.")
         else:
             self.log(f"⚠️ {total_tests - passed_tests} test(s) failed. Check logs above for details.")
         
