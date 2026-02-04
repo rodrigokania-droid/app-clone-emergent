@@ -114,7 +114,7 @@ const RelatoriosPage = () => {
               <option key={period.value} value={period.value}>{period.label}</option>
             ))}
           </select>
-          <Button className="bg-indigo-600 hover:bg-indigo-700">
+          <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setShowExportModal(true)}>
             <Download size={18} className="mr-2" />
             Exportar
           </Button>
