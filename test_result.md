@@ -227,7 +227,7 @@ frontend:
           comment: "Dashboard integration with backend needs to be tested to ensure stats, recent orders, and events are correctly displayed."
         - working: false
           agent: "testing"
-          comment: "❌ Dashboard UI renders properly with all required components, but API integration fails with 'net::ERR_ABORTED' errors. The dashboard shows static content but API calls to '/api/dashboard/stats', '/api/dashboard/recent-orders', and '/api/dashboard/events' are failing. Console shows errors connecting to the backend API endpoint 'inventory-app-ios.preview.emergentagent.com'."
+          comment: "❌ Dashboard UI renders properly with all required components, but API integration fails with 'net::ERR_ABORTED' errors. The dashboard shows static content but API calls to '/api/dashboard/stats', '/api/dashboard/recent-orders', and '/api/dashboard/events' are failing. Backend logs show 200 OK responses, but browser console shows CORS errors when connecting to 'inventory-app-ios.preview.emergentagent.com'. This is likely a CORS configuration issue where the backend is not properly configured to allow cross-origin requests from the frontend."
   
   - task: "Sidebar Navigation"
     implemented: true
