@@ -529,7 +529,11 @@ async def create_transaction(
     transaction["id"] = str(uuid.uuid4())
     transaction["created_at"] = datetime.utcnow()
     
-    await db.transactions.insert_one(transaction)
+    # Create a copy for insertion 
+    transaction_to_insert = transaction.copy()
+    await db.transactions.insert_one(transaction_to_insert)
+    
+    # Return the original transaction (without MongoDB ObjectId)
     return transaction
 
 # Products routes updates
