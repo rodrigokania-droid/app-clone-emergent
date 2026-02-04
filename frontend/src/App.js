@@ -3,7 +3,17 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './components/LoginPage';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
+import EstoquePage from './components/EstoquePage';
+import DisponibilidadePage from './components/DisponibilidadePage';
+import PedidosPage from './components/PedidosPage';
+import ClientesPage from './components/ClientesPage';
+import LogisticaPage from './components/LogisticaPage';
+import FinanceiroPage from './components/FinanceiroPage';
+import AgendaPage from './components/AgendaPage';
+import RelatoriosPage from './components/RelatoriosPage';
+import CatalogoPage from './components/CatalogoPage';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { Toaster } from './components/ui/toaster';
 import './App.css';
 
 const AppContent = () => {
