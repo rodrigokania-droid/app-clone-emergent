@@ -14,10 +14,12 @@ import {
   Banknote,
   PieChart,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
+  Plus
 } from 'lucide-react';
 import { ordersAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
+import AddTransactionModal from './modals/AddTransactionModal';
 
 const FinanceiroPage = () => {
   const [transactions, setTransactions] = useState([]);
