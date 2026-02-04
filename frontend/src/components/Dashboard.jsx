@@ -195,8 +195,8 @@ const Dashboard = () => {
                          order.status === 'delivered' ? 'Entregue' : 'Pendente'}
                       </Badge>
                     </div>
-                    <p className="text-sm text-gray-600">{order.client}</p>
-                    <p className="text-xs text-gray-500">{new Date(order.date).toLocaleDateString('pt-BR')}</p>
+                    <p className="text-sm text-gray-600">{order.client_name}</p>
+                    <p className="text-xs text-gray-500">{new Date(order.created_at).toLocaleDateString('pt-BR')}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-bold text-gray-900">
