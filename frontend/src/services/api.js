@@ -181,4 +181,10 @@ export const financialAPI = {
   },
 };
 
-export default api;
+// Reports API
+export const reportsAPI = {
+  getOverview: async () => {
+    const response = await api.get('/reports/overview');
+    return response.data;
+  },
+};
