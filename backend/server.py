@@ -397,7 +397,7 @@ async def get_order(order_id: str, current_user = Depends(get_current_user)):
 @api_router.post("/orders", response_model=Order)
 async def create_order(order: OrderCreate, current_user = Depends(get_current_user)):
     # Get client info
-    client = await db.clients.find_one({"id": order.client_id})
+    client = await db.clients.find_one({"id": order.client_id}, {"_id": 0})
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
     
