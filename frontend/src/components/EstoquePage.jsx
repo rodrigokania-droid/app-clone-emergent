@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { productsAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
+import AddProductModal from './modals/AddProductModal';
 
 const EstoquePage = () => {
   const [products, setProducts] = useState([]);
