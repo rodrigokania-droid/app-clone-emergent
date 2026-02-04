@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { clientsAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
+import AddClientModal from './modals/AddClientModal';
 
 const ClientesPage = () => {
   const [clients, setClients] = useState([]);
