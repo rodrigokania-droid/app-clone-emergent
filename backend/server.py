@@ -353,9 +353,10 @@ async def get_product(product_id: str, current_user = Depends(get_current_user))
 @api_router.post("/products", response_model=Product)
 async def create_product(product: ProductCreate, current_user = Depends(get_current_user)):
     product_dict = product.dict()
+    product_dict["available"] = product_dict["quantity"]
+    product_dict["qr_code"] = f"QR{str(uuid.uuid4())[:8].upper()}"
+    
     product_obj = Product(**product_dict)
-    product_obj.available = product_obj.quantity
-    product_obj.qr_code = f"QR{str(uuid.uuid4())[:8].upper()}"
     
     await db.products.insert_one(product_obj.dict())
     return product_obj
