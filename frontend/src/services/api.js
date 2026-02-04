@@ -188,3 +188,5 @@ export const reportsAPI = {
     return response.data;
   },
 };
+
+export default api;
