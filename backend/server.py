@@ -474,7 +474,7 @@ async def get_dashboard_stats(current_user = Depends(get_current_user)):
 
 @api_router.get("/dashboard/recent-orders")
 async def get_recent_orders(current_user = Depends(get_current_user)):
-    orders = await db.orders.find().sort("created_at", -1).limit(5).to_list(5)
+    orders = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).limit(5).to_list(5)
     return orders
 
 @api_router.get("/dashboard/events")
