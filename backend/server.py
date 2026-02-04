@@ -478,7 +478,177 @@ async def get_recent_orders(current_user = Depends(get_current_user)):
     orders = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).limit(5).to_list(5)
     return orders
 
-@api_router.get("/dashboard/events")
+# Financial routes
+@api_router.get("/financial/summary")
+async def get_financial_summary(current_user = Depends(get_current_user)):
+    # Get all paid orders
+    paid_orders = await db.orders.find({"payment_status": "paid"}, {"_id": 0}).to_list(1000)
+    
+    total_revenue = sum(order["total"] for order in paid_orders)
+    total_orders = len(paid_orders)
+    avg_order_value = total_revenue / total_orders if total_orders > 0 else 0
+    
+    # Calculate monthly revenue
+    current_month = datetime.utcnow().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    monthly_orders = [order for order in paid_orders if datetime.fromisoformat(order["created_at"].replace("Z", "+00:00")) >= current_month]
+    monthly_revenue = sum(order["total"] for order in monthly_orders)
+    
+    return {
+        "total_revenue": total_revenue,
+        "monthly_revenue": monthly_revenue,
+        "total_orders": total_orders,
+        "avg_order_value": avg_order_value,
+        "monthly_orders": len(monthly_orders)
+    }
+
+@api_router.get("/financial/transactions")
+async def get_financial_transactions(current_user = Depends(get_current_user)):
+    # Get orders and create transaction records
+    orders = await db.orders.find({}, {"_id": 0}).to_list(1000)
+    
+    transactions = []
+    for order in orders:
+        if order["payment_status"] == "paid":
+            transactions.append({
+                "id": f"income_{order['id']}",
+                "type": "income",
+                "description": f"Pedido #{order['order_id']} - {order['client_name']}",
+                "amount": order["total"],
+                "date": order["created_at"],
+                "method": order.get("payment_method", "pix"),
+                "status": "completed"
+            })
+    
+    return transactions
+
+@api_router.post("/financial/transactions")
+async def create_transaction(
+    transaction: dict,
+    current_user = Depends(get_current_user)
+):
+    transaction["id"] = str(uuid.uuid4())
+    transaction["created_at"] = datetime.utcnow()
+    
+    await db.transactions.insert_one(transaction)
+    return transaction
+
+# Products routes updates
+@api_router.put("/products/{product_id}")
+async def update_product(
+    product_id: str, 
+    product_update: dict, 
+    current_user = Depends(get_current_user)
+):
+    product_update["updated_at"] = datetime.utcnow()
+    
+    result = await db.products.update_one(
+        {"id": product_id}, 
+        {"$set": product_update}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    updated_product = await db.products.find_one({"id": product_id}, {"_id": 0})
+    return updated_product
+
+@api_router.delete("/products/{product_id}")
+async def delete_product(product_id: str, current_user = Depends(get_current_user)):
+    result = await db.products.delete_one({"id": product_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"message": "Product deleted successfully"}
+
+# Clients routes updates
+@api_router.put("/clients/{client_id}")
+async def update_client(
+    client_id: str, 
+    client_update: dict, 
+    current_user = Depends(get_current_user)
+):
+    client_update["updated_at"] = datetime.utcnow()
+    
+    result = await db.clients.update_one(
+        {"id": client_id}, 
+        {"$set": client_update}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Client not found")
+    
+    updated_client = await db.clients.find_one({"id": client_id}, {"_id": 0})
+    return updated_client
+
+@api_router.delete("/clients/{client_id}")
+async def delete_client(client_id: str, current_user = Depends(get_current_user)):
+    result = await db.clients.delete_one({"id": client_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Client not found")
+    return {"message": "Client deleted successfully"}
+
+# Orders routes updates
+@api_router.put("/orders/{order_id}")
+async def update_order(
+    order_id: str, 
+    order_update: dict, 
+    current_user = Depends(get_current_user)
+):
+    order_update["updated_at"] = datetime.utcnow()
+    
+    result = await db.orders.update_one(
+        {"id": order_id}, 
+        {"$set": order_update}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    updated_order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    return updated_order
+
+@api_router.delete("/orders/{order_id}")
+async def delete_order(order_id: str, current_user = Depends(get_current_user)):
+    result = await db.orders.delete_one({"id": order_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"message": "Order deleted successfully"}
+
+@api_router.put("/orders/{order_id}/status")
+async def update_order_status(
+    order_id: str, 
+    status_data: dict, 
+    current_user = Depends(get_current_user)
+):
+    result = await db.orders.update_one(
+        {"id": order_id}, 
+        {"$set": {"status": status_data["status"], "updated_at": datetime.utcnow()}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    return {"message": "Order status updated successfully"}
+
+# Reports routes
+@api_router.get("/reports/overview")
+async def get_overview_report(current_user = Depends(get_current_user)):
+    # Get counts
+    total_products = await db.products.count_documents({})
+    total_clients = await db.clients.count_documents({})
+    total_orders = await db.orders.count_documents({})
+    
+    # Get orders for calculations
+    orders = await db.orders.find({}, {"_id": 0}).to_list(1000)
+    total_revenue = sum(order["total"] for order in orders if order["payment_status"] == "paid")
+    avg_order_value = total_revenue / len(orders) if len(orders) > 0 else 0
+    
+    return {
+        "total_products": total_products,
+        "total_clients": total_clients,
+        "total_orders": total_orders,
+        "total_revenue": total_revenue,
+        "avg_order_value": avg_order_value
+    }
 async def get_dashboard_events(current_user = Depends(get_current_user)):
     # Get upcoming deliveries and returns
     today = datetime.utcnow()
