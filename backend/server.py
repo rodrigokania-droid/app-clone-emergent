@@ -363,12 +363,12 @@ async def create_product(product: ProductCreate, current_user = Depends(get_curr
 # Clients routes
 @api_router.get("/clients", response_model=List[Client])
 async def get_clients(current_user = Depends(get_current_user)):
-    clients = await db.clients.find().to_list(1000)
+    clients = await db.clients.find({}, {"_id": 0}).to_list(1000)
     return clients
 
 @api_router.get("/clients/{client_id}")
 async def get_client(client_id: str, current_user = Depends(get_current_user)):
-    client = await db.clients.find_one({"id": client_id})
+    client = await db.clients.find_one({"id": client_id}, {"_id": 0})
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
     return client
