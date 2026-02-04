@@ -346,6 +346,12 @@ const AgendaPage = () => {
           </Card>
         </div>
       </div>
+      
+      <AddEventModal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={fetchEvents}
+      />
     </div>
   );
 };
