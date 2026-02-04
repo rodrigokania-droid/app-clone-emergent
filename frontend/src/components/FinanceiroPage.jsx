@@ -362,6 +362,18 @@ const FinanceiroPage = () => {
           </div>
         </CardContent>
       </Card>
+      
+      <AddTransactionModal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={() => {
+          fetchFinancialData();
+          toast({
+            title: "Transação registrada!",
+            description: "A transação foi adicionada com sucesso"
+          });
+        }}
+      />
     </div>
   );
 };
