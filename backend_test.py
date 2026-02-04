@@ -493,6 +493,235 @@ class EstoqueNowTester:
             
         return True
     
+    def test_financial_apis(self) -> bool:
+        """Test financial endpoints"""
+        self.log("\n=== TESTING FINANCIAL APIS ===")
+        
+        # Test 1: GET /financial/summary
+        self.log("Testing financial summary...")
+        response, error = self.make_request("GET", "/financial/summary")
+        
+        if error:
+            self.log(f"❌ Financial summary failed: {error}", "ERROR")
+            return False
+            
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["total_revenue", "monthly_revenue", "total_orders", "avg_order_value", "monthly_orders"]
+            missing_fields = [field for field in required_fields if field not in data]
+            
+            if not missing_fields:
+                self.log(f"✅ Financial summary retrieved. Total revenue: R$ {data['total_revenue']}")
+                self.log(f"   Monthly revenue: R$ {data['monthly_revenue']}, Orders: {data['total_orders']}")
+            else:
+                self.log(f"❌ Financial summary missing fields: {missing_fields}", "ERROR")
+                return False
+        else:
+            self.log(f"❌ Financial summary failed. Status: {response.status_code}, Response: {response.text}", "ERROR")
+            return False
+            
+        # Test 2: GET /financial/transactions
+        self.log("Testing financial transactions...")
+        response, error = self.make_request("GET", "/financial/transactions")
+        
+        if error:
+            self.log(f"❌ Financial transactions failed: {error}", "ERROR")
+            return False
+            
+        if response.status_code == 200:
+            data = response.json()
+            if isinstance(data, list):
+                self.log(f"✅ Financial transactions retrieved. Count: {len(data)}")
+                if data:
+                    transaction = data[0]
+                    self.log(f"   Sample transaction: {transaction.get('description', 'N/A')} - R$ {transaction.get('amount', 0)}")
+            else:
+                self.log("❌ Financial transactions should return a list", "ERROR")
+                return False
+        else:
+            self.log(f"❌ Financial transactions failed. Status: {response.status_code}, Response: {response.text}", "ERROR")
+            return False
+            
+        # Test 3: POST /financial/transactions
+        self.log("Testing create financial transaction...")
+        new_transaction = {
+            "type": "expense",
+            "description": "Teste de despesa automatizada",
+            "amount": 150.00,
+            "method": "cartão",
+            "category": "equipamentos",
+            "status": "completed"
+        }
+        
+        response, error = self.make_request("POST", "/financial/transactions", new_transaction)
+        
+        if error:
+            self.log(f"❌ Create transaction failed: {error}", "ERROR")
+            return False
+            
+        if response.status_code == 200:
+            data = response.json()
+            if "id" in data and "created_at" in data:
+                self.log(f"✅ Transaction created. ID: {data['id']}")
+            else:
+                self.log("❌ Created transaction missing required fields", "ERROR")
+                return False
+        else:
+            self.log(f"❌ Create transaction failed. Status: {response.status_code}, Response: {response.text}", "ERROR")
+            return False
+            
+        return True
+    
+    def test_reports_apis(self) -> bool:
+        """Test reports endpoints"""
+        self.log("\n=== TESTING REPORTS APIS ===")
+        
+        # Test 1: GET /reports/overview
+        self.log("Testing reports overview...")
+        response, error = self.make_request("GET", "/reports/overview")
+        
+        if error:
+            self.log(f"❌ Reports overview failed: {error}", "ERROR")
+            return False
+            
+        if response.status_code == 200:
+            data = response.json()
+            required_fields = ["total_products", "total_clients", "total_orders", "total_revenue", "avg_order_value"]
+            missing_fields = [field for field in required_fields if field not in data]
+            
+            if not missing_fields:
+                self.log(f"✅ Reports overview retrieved. Products: {data['total_products']}, Clients: {data['total_clients']}")
+                self.log(f"   Orders: {data['total_orders']}, Revenue: R$ {data['total_revenue']}")
+            else:
+                self.log(f"❌ Reports overview missing fields: {missing_fields}", "ERROR")
+                return False
+        else:
+            self.log(f"❌ Reports overview failed. Status: {response.status_code}, Response: {response.text}", "ERROR")
+            return False
+            
+        return True
+    
+    def test_crud_operations(self) -> bool:
+        """Test full CRUD operations for Products, Clients, and Orders"""
+        self.log("\n=== TESTING CRUD OPERATIONS ===")
+        
+        # Test Product CRUD
+        self.log("Testing Product UPDATE operation...")
+        
+        # Get existing products first
+        response, error = self.make_request("GET", "/products")
+        if error or response.status_code != 200:
+            self.log("❌ Cannot get products for CRUD test", "ERROR")
+            return False
+            
+        products = response.json()
+        if not products:
+            self.log("❌ No products available for CRUD test", "ERROR")
+            return False
+            
+        test_product = products[0]
+        product_update = {
+            "name": "Mesa Redonda Branca - Atualizada",
+            "price": 55.00,
+            "quantity": 20
+        }
+        
+        response, error = self.make_request("PUT", f"/products/{test_product['id']}", product_update)
+        
+        if error:
+            self.log(f"❌ Product update failed: {error}", "ERROR")
+            return False
+            
+        if response.status_code == 200:
+            data = response.json()
+            if data["name"] == product_update["name"] and abs(data["price"] - product_update["price"]) < 0.01:
+                self.log("✅ Product updated successfully")
+            else:
+                self.log("❌ Product update values don't match", "ERROR")
+                return False
+        else:
+            self.log(f"❌ Product update failed. Status: {response.status_code}, Response: {response.text}", "ERROR")
+            return False
+            
+        # Test Client CRUD
+        self.log("Testing Client UPDATE operation...")
+        
+        # Get existing clients first
+        response, error = self.make_request("GET", "/clients")
+        if error or response.status_code != 200:
+            self.log("❌ Cannot get clients for CRUD test", "ERROR")
+            return False
+            
+        clients = response.json()
+        if not clients:
+            self.log("❌ No clients available for CRUD test", "ERROR")
+            return False
+            
+        test_client = clients[0]
+        client_update = {
+            "name": "Maria Santos - Atualizada",
+            "phone": "(11) 99999-0000",
+            "notes": "Cliente VIP - Atualizado via teste"
+        }
+        
+        response, error = self.make_request("PUT", f"/clients/{test_client['id']}", client_update)
+        
+        if error:
+            self.log(f"❌ Client update failed: {error}", "ERROR")
+            return False
+            
+        if response.status_code == 200:
+            data = response.json()
+            if data["name"] == client_update["name"] and data["phone"] == client_update["phone"]:
+                self.log("✅ Client updated successfully")
+            else:
+                self.log("❌ Client update values don't match", "ERROR")
+                return False
+        else:
+            self.log(f"❌ Client update failed. Status: {response.status_code}, Response: {response.text}", "ERROR")
+            return False
+            
+        # Test Order Status Update
+        self.log("Testing Order STATUS update...")
+        
+        # Get existing orders first
+        response, error = self.make_request("GET", "/orders")
+        if error or response.status_code != 200:
+            self.log("❌ Cannot get orders for status update test", "ERROR")
+            return False
+            
+        orders = response.json()
+        if not orders:
+            self.log("❌ No orders available for status update test", "ERROR")
+            return False
+            
+        test_order = orders[0]
+        status_update = {"status": "confirmed"}
+        
+        response, error = self.make_request("PUT", f"/orders/{test_order['id']}/status", status_update)
+        
+        if error:
+            self.log(f"❌ Order status update failed: {error}", "ERROR")
+            return False
+            
+        if response.status_code == 200:
+            self.log("✅ Order status updated successfully")
+            
+            # Verify the status was updated
+            response, error = self.make_request("GET", f"/orders/{test_order['id']}")
+            if response and response.status_code == 200:
+                updated_order = response.json()
+                if updated_order["status"] == "confirmed":
+                    self.log("✅ Order status change verified")
+                else:
+                    self.log("❌ Order status was not properly updated", "ERROR")
+                    return False
+        else:
+            self.log(f"❌ Order status update failed. Status: {response.status_code}, Response: {response.text}", "ERROR")
+            return False
+            
+        return True
+    
     def test_error_scenarios(self) -> bool:
         """Test error scenarios and edge cases"""
         self.log("\n=== TESTING ERROR SCENARIOS ===")
