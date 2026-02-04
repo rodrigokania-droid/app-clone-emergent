@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
-import { Button } from './ui/button';
-import { Label } from './ui/label';
-import { Checkbox } from './ui/checkbox';
-import { useToast } from '../hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Button } from '../ui/button';
+import { Label } from '../ui/label';
+import { Checkbox } from '../ui/checkbox';
+import { useToast } from '../../hooks/use-toast';
 import { Loader2, Download, FileText, FileSpreadsheet, FileImage } from 'lucide-react';
 
 const ExportReportModal = ({ open, onClose }) => {
@@ -49,10 +49,8 @@ const ExportReportModal = ({ open, onClose }) => {
     setLoading(true);
     
     try {
-      // Simular geração do relatório
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      // Simular download do arquivo
       const fileName = `relatorio-estoquenow-${exportOptions.period}dias.${exportOptions.format}`;
       
       toast({
@@ -60,7 +58,6 @@ const ExportReportModal = ({ open, onClose }) => {
         description: `${fileName} foi gerado com sucesso`,
       });
       
-      // Simular download
       const link = document.createElement('a');
       link.href = '#';
       link.download = fileName;
@@ -111,7 +108,6 @@ const ExportReportModal = ({ open, onClose }) => {
         </DialogHeader>
         
         <div className="space-y-6">
-          {/* Format Selection */}
           <div className="space-y-3">
             <Label>Formato do Arquivo</Label>
             <div className="grid grid-cols-1 gap-2">
@@ -139,7 +135,6 @@ const ExportReportModal = ({ open, onClose }) => {
             </div>
           </div>
           
-          {/* Period Selection */}
           <div className="space-y-3">
             <Label>Período dos Dados</Label>
             <select
@@ -153,7 +148,6 @@ const ExportReportModal = ({ open, onClose }) => {
             </select>
           </div>
           
-          {/* Report Types */}
           <div className="space-y-3">
             <Label>Relatórios para Incluir</Label>
             <div className="space-y-2">
@@ -176,7 +170,6 @@ const ExportReportModal = ({ open, onClose }) => {
             </div>
           </div>
           
-          {/* Additional Options */}
           <div className="space-y-3">
             <Label>Opções Adicionais</Label>
             <div className="space-y-2">

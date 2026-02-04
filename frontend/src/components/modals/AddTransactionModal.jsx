@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Textarea } from './ui/textarea';
-import { financialAPI } from '../services/api';
-import { useToast } from '../hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Textarea } from '../ui/textarea';
+import { financialAPI } from '../../services/api';
+import { useToast } from '../../hooks/use-toast';
 import { Loader2, DollarSign, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 
 const AddTransactionModal = ({ open, onClose, onSuccess }) => {
@@ -99,7 +99,7 @@ const AddTransactionModal = ({ open, onClose, onSuccess }) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const selectedType = transactionTypes.find(t => t.type === formData.type);
+  const selectedType = transactionTypes.find(t => t.value === formData.type);
   const TypeIcon = selectedType?.icon || DollarSign;
 
   return (
@@ -113,7 +113,6 @@ const AddTransactionModal = ({ open, onClose, onSuccess }) => {
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Transaction Type Toggle */}
           <div className="space-y-2">
             <Label>Tipo de Transação *</Label>
             <div className="flex rounded-lg bg-gray-100 p-1">
