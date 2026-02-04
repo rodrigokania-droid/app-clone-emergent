@@ -186,7 +186,7 @@ const Dashboard = () => {
                 <div key={order.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <p className="font-medium text-gray-900">#{order.id}</p>
+                      <p className="font-medium text-gray-900">#{order.order_id}</p>
                       <Badge 
                         variant={order.status === 'confirmed' ? 'default' : order.status === 'delivered' ? 'secondary' : 'outline'}
                         className="text-xs"
