@@ -4,7 +4,6 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
 import { Skeleton } from './ui/skeleton';
-import { Calendar } from './ui/calendar';
 import { 
   Search, 
   Calendar as CalendarIcon, 
