@@ -82,17 +82,17 @@ const Dashboard = () => {
   const stats = [
     {
       title: 'Total de Produtos',
-      value: mockDashboard.totalProducts,
+      value: dashboardStats?.total_products || 0,
       change: '+5',
       changeType: 'increase',
       icon: Package,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50',
-      description: `${mockDashboard.availableProducts} disponíveis`
+      description: `${dashboardStats?.available_products || 0} disponíveis`
     },
     {
       title: 'Clientes Ativos',
-      value: mockDashboard.totalClients,
+      value: dashboardStats?.total_clients || 0,
       change: '+3',
       changeType: 'increase',
       icon: Users,
@@ -102,7 +102,7 @@ const Dashboard = () => {
     },
     {
       title: 'Pedidos Ativos',
-      value: mockDashboard.activeOrders,
+      value: dashboardStats?.active_orders || 0,
       change: '+2',
       changeType: 'increase',
       icon: FileText,
@@ -112,7 +112,7 @@ const Dashboard = () => {
     },
     {
       title: 'Receita Mensal',
-      value: `R$ ${mockDashboard.monthlyRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+      value: `R$ ${(dashboardStats?.monthly_revenue || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
       change: '+12%',
       changeType: 'increase',
       icon: DollarSign,
@@ -122,12 +122,10 @@ const Dashboard = () => {
     }
   ];
 
-  const todayEvents = mockEvents.filter(event => {
+  const todayEvents = events.filter(event => {
     const today = new Date().toISOString().split('T')[0];
     return event.date === today;
   });
-
-  const recentOrders = mockOrders.slice(0, 3);
 
   return (
     <div className="p-6 space-y-6">
