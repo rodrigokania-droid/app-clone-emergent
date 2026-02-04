@@ -279,7 +279,7 @@ const Dashboard = () => {
       </Card>
 
       {/* Alerts */}
-      {mockDashboard.pendingPayments > 0 && (
+      {dashboardStats?.pending_payments > 0 && (
         <Card className="border-0 shadow-lg border-l-4 border-l-yellow-500">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
@@ -289,7 +289,7 @@ const Dashboard = () => {
               <div>
                 <h3 className="font-bold text-gray-900 mb-1">Atenção!</h3>
                 <p className="text-gray-600">
-                  Você tem R$ {mockDashboard.pendingPayments.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em pagamentos pendentes.
+                  Você tem R$ {(dashboardStats?.pending_payments || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em pagamentos pendentes.
                 </p>
               </div>
             </div>
