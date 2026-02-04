@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { Calendar } from './ui/calendar';
 import { Skeleton } from './ui/skeleton';
 import { 
   Calendar as CalendarIcon, 
