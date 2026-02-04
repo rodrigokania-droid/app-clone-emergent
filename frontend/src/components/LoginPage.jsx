@@ -8,28 +8,51 @@ import { Separator } from './ui/separator';
 import { QrCode, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
-const LoginPage = ({ onLogin }) => {
+const LoginPage = () => {
   const [email, setEmail] = useState('contato@decoracaofestas.com');
   const [password, setPassword] = useState('rjkania1543');
   const [showPassword, setShowPassword] = useState(false);
   const [loginMethod, setLoginMethod] = useState('email');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Mock authentication
-    if (email === 'contato@decoracaofestas.com' && password === 'rjkania1543') {
-      onLogin(mockUser);
-      navigate('/dashboard');
-    } else {
-      alert('Credenciais inválidas');
+    setLoading(true);
+    setError('');
+    
+    try {
+      const result = await login(email, password, 'email');
+      if (result.success) {
+        navigate('/dashboard');
+      } else {
+        setError(result.error || 'Erro no login');
+      }
+    } catch (err) {
+      setError('Erro ao conectar com o servidor');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleQRLogin = () => {
-    // Mock QR Code login
-    onLogin({ ...mockUser, loginMethod: 'qr' });
-    navigate('/dashboard');
+  const handleQRLogin = async () => {
+    setLoading(true);
+    setError('');
+    
+    try {
+      const result = await login('', '', 'qr');
+      if (result.success) {
+        navigate('/dashboard');
+      } else {
+        setError(result.error || 'Erro no login QR');
+      }
+    } catch (err) {
+      setError('Erro ao conectar com o servidor');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
