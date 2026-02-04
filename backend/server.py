@@ -278,7 +278,7 @@ async def initialize_data():
 # Auth routes
 @api_router.post("/auth/login")
 async def login(user_credentials: UserLogin):
-    user = await db.users.find_one({"email": user_credentials.email})
+    user = await db.users.find_one({"email": user_credentials.email}, {"_id": 0})
     if not user or not verify_password(user_credentials.password, user["password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
@@ -303,7 +303,7 @@ async def login(user_credentials: UserLogin):
 @api_router.post("/auth/qr-login")
 async def qr_login():
     # Mock QR login - in real implementation this would validate QR token
-    user = await db.users.find_one({"email": "contato@decoracaofestas.com"})
+    user = await db.users.find_one({"email": "contato@decoracaofestas.com"}, {"_id": 0})
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
