@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Textarea } from './ui/textarea';
-import { Badge } from './ui/badge';
-import { clientsAPI, productsAPI, ordersAPI } from '../services/api';
-import { useToast } from '../hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Textarea } from '../ui/textarea';
+import { Badge } from '../ui/badge';
+import { clientsAPI, productsAPI, ordersAPI } from '../../services/api';
+import { useToast } from '../../hooks/use-toast';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 
 const AddOrderModal = ({ open, onClose, onSuccess }) => {
