@@ -254,6 +254,12 @@ const EstoquePage = () => {
           </Button>
         </div>
       )}
+      
+      <AddProductModal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={fetchProducts}
+      />
     </div>
   );
 };
