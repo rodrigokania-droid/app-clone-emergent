@@ -138,6 +138,11 @@ export const ordersAPI = {
     const response = await api.delete(`/orders/${id}`);
     return response.data;
   },
+  
+  updateStatus: async (id, status) => {
+    const response = await api.put(`/orders/${id}/status`, { status });
+    return response.data;
+  },
 };
 
 // Dashboard API
