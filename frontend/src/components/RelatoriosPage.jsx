@@ -23,6 +23,7 @@ const RelatoriosPage = () => {
   const [loading, setLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState('30');
   const [selectedReport, setSelectedReport] = useState('overview');
+  const [showExportModal, setShowExportModal] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
