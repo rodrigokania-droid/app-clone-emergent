@@ -649,6 +649,7 @@ async def get_overview_report(current_user = Depends(get_current_user)):
         "total_revenue": total_revenue,
         "avg_order_value": avg_order_value
     }
+@api_router.get("/dashboard/events")
 async def get_dashboard_events(current_user = Depends(get_current_user)):
     # Get upcoming deliveries and returns
     today = datetime.utcnow()
