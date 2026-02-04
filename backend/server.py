@@ -340,12 +340,12 @@ async def get_current_user_info(current_user = Depends(get_current_user)):
 # Products routes
 @api_router.get("/products", response_model=List[Product])
 async def get_products(current_user = Depends(get_current_user)):
-    products = await db.products.find().to_list(1000)
+    products = await db.products.find({}, {"_id": 0}).to_list(1000)
     return products
 
 @api_router.get("/products/{product_id}")
 async def get_product(product_id: str, current_user = Depends(get_current_user)):
-    product = await db.products.find_one({"id": product_id})
+    product = await db.products.find_one({"id": product_id}, {"_id": 0})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
     return product
