@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
+import { Skeleton } from './ui/skeleton';
 import { 
   Package, 
   Users, 
@@ -13,7 +14,7 @@ import {
   ArrowUpRight,
   ArrowDownRight
 } from 'lucide-react';
-import { mockDashboard, mockEvents, mockOrders } from '../data/mock';
+import { dashboardAPI } from '../services/api';
 
 const Dashboard = () => {
   const stats = [
