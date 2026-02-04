@@ -17,6 +17,68 @@ import {
 import { dashboardAPI } from '../services/api';
 
 const Dashboard = () => {
+  const [dashboardStats, setDashboardStats] = useState(null);
+  const [recentOrders, setRecentOrders] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true);
+        const [statsResponse, ordersResponse, eventsResponse] = await Promise.all([
+          dashboardAPI.getStats(),
+          dashboardAPI.getRecentOrders(),
+          dashboardAPI.getEvents()
+        ]);
+        
+        setDashboardStats(statsResponse);
+        setRecentOrders(ordersResponse);
+        setEvents(eventsResponse);
+      } catch (err) {
+        console.error('Error fetching dashboard data:', err);
+        setError('Erro ao carregar dados do dashboard');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="p-6 space-y-6">
+        <div>
+          <Skeleton className="h-8 w-48 mb-2" />
+          <Skeleton className="h-5 w-96" />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[...Array(4)].map((_, i) => (
+            <Card key={i} className="border-0 shadow-lg">
+              <CardContent className="p-6">
+                <Skeleton className="h-12 w-12 rounded-xl mb-4" />
+                <Skeleton className="h-8 w-20 mb-2" />
+                <Skeleton className="h-5 w-32" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6">
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+          <p className="text-red-600">{error}</p>
+        </div>
+      </div>
+    );
+  }
   const stats = [
     {
       title: 'Total de Produtos',
