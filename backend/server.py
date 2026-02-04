@@ -488,7 +488,7 @@ async def get_dashboard_events(current_user = Depends(get_current_user)):
             {"delivery_date": {"$gte": today, "$lte": next_week}},
             {"return_date": {"$gte": today, "$lte": next_week}}
         ]
-    }).to_list(100)
+    }, {"_id": 0}).to_list(100)
     
     events = []
     for order in orders:
