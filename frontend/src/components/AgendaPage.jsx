@@ -166,7 +166,7 @@ const AgendaPage = () => {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Agenda</h1>
           <p className="text-gray-600">Gerencie compromissos, entregas e devoluções</p>
         </div>
-        <Button className="bg-indigo-600 hover:bg-indigo-700">
+        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setShowAddModal(true)}>
           <Plus size={18} className="mr-2" />
           Novo Evento
         </Button>
