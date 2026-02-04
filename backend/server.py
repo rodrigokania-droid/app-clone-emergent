@@ -177,7 +177,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 # Initialize default data
 async def initialize_data():
     # Check if default user exists
-    existing_user = await db.users.find_one({"email": "contato@decoracaofestas.com"})
+    existing_user = await db.users.find_one({"email": "contato@decoracaofestas.com"}, {"_id": 0})
     if not existing_user:
         # Create default user
         hashed_password = get_password_hash("rjkania1543")
