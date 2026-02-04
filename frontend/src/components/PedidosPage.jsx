@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ordersAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
+import AddOrderModal from './modals/AddOrderModal';
 
 const PedidosPage = () => {
   const [orders, setOrders] = useState([]);
