@@ -239,6 +239,12 @@ const ClientesPage = () => {
           </Button>
         </div>
       )}
+      
+      <AddClientModal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={fetchClients}
+      />
     </div>
   );
 };
