@@ -187,10 +187,20 @@ const LoginPage = () => {
 
                 <Button
                   type="submit"
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl shadow-lg transition-all duration-200 hover:shadow-xl"
+                  disabled={loading}
+                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl shadow-lg transition-all duration-200 hover:shadow-xl disabled:opacity-50"
                 >
-                  <Lock size={18} className="mr-2" />
-                  Entrar
+                  {loading ? (
+                    <>
+                      <Loader2 size={18} className="mr-2 animate-spin" />
+                      Entrando...
+                    </>
+                  ) : (
+                    <>
+                      <Lock size={18} className="mr-2" />
+                      Entrar
+                    </>
+                  )}
                 </Button>
               </form>
             </CardContent>
