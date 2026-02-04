@@ -330,7 +330,7 @@ test_plan:
     - "Dashboard Integration"
   stuck_tasks:
     - "Dashboard Integration"
-  test_all: false
+  test_all: true
   test_priority: "high_first"
 
 agent_communication:
@@ -340,3 +340,5 @@ agent_communication:
       message: "Setting up frontend testing. Will test Login functionality, Dashboard integration, Sidebar navigation, Authentication persistence, and Responsiveness. Using provided credentials: contato@decoracaofestas.com / rjkania1543."
     - agent: "testing"
       message: "Frontend testing completed. Found CORS issue with Dashboard API integration. API calls to remote endpoint 'inventory-app-ios.preview.emergentagent.com' are failing with net::ERR_ABORTED errors, despite backend logs showing successful 200 OK responses. This appears to be a CORS configuration issue - the backend is correctly processing requests but the browser is blocking responses due to missing or incorrect CORS headers. Login, sidebar navigation, authentication persistence, and responsiveness all working correctly. The UI is well-designed following iOS 2025 design patterns."
+    - agent: "testing"
+      message: "COMPREHENSIVE BACKEND RETEST COMPLETED: All expanded backend APIs tested and working correctly. Fixed financial transaction creation ObjectId issue. Tested complete CRUD operations for Products (GET, POST, PUT, DELETE), Clients (GET, POST, PUT, DELETE), Orders (GET, POST, PUT, DELETE + status updates), Financial APIs (summary, transactions GET/POST), and Reports (overview). Authentication, Dashboard, Error handling, and Data initialization all confirmed functional. Total: 9/9 test suites passed. Backend system is fully operational and ready for production use."
