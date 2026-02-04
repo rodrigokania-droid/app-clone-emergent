@@ -384,12 +384,12 @@ async def create_client(client: ClientCreate, current_user = Depends(get_current
 # Orders routes
 @api_router.get("/orders", response_model=List[Order])
 async def get_orders(current_user = Depends(get_current_user)):
-    orders = await db.orders.find().to_list(1000)
+    orders = await db.orders.find({}, {"_id": 0}).to_list(1000)
     return orders
 
 @api_router.get("/orders/{order_id}")
 async def get_order(order_id: str, current_user = Depends(get_current_user)):
-    order = await db.orders.find_one({"id": order_id})
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order
