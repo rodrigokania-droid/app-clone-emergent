@@ -283,6 +283,11 @@ const RelatoriosPage = () => {
           </CardContent>
         </Card>
       </div>
+      
+      <ExportReportModal
+        open={showExportModal}
+        onClose={() => setShowExportModal(false)}
+      />
     </div>
   );
 };
