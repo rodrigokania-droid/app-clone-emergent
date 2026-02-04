@@ -293,3 +293,5 @@ agent_communication:
       message: "Comprehensive backend testing completed successfully. Fixed critical MongoDB ObjectId serialization issues by excluding _id field in all database queries. All major functionality working: authentication (JWT), dashboard stats, product/client/order CRUD operations, error handling, and data initialization. Backend API is fully functional and ready for frontend integration."
     - agent: "testing"
       message: "Setting up frontend testing. Will test Login functionality, Dashboard integration, Sidebar navigation, Authentication persistence, and Responsiveness. Using provided credentials: contato@decoracaofestas.com / rjkania1543."
+    - agent: "testing"
+      message: "Frontend testing completed. Issues found: Dashboard API integration fails with backend at inventory-app-ios.preview.emergentagent.com, API calls returning net::ERR_ABORTED errors. Login, sidebar navigation, authentication persistence, and responsiveness all working correctly. The UI is well-designed following iOS 2025 design patterns, but data is not loading from backend API."
