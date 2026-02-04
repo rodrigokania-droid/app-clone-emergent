@@ -24,6 +24,7 @@ const AgendaPage = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [filterType, setFilterType] = useState('all');
+  const [showAddModal, setShowAddModal] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
