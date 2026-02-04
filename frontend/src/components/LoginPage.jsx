@@ -5,8 +5,8 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { Separator } from './ui/separator';
-import { QrCode, Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { mockUser } from '../data/mock';
+import { QrCode, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 const LoginPage = ({ onLogin }) => {
   const [email, setEmail] = useState('contato@decoracaofestas.com');
